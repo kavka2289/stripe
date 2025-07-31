@@ -1,0 +1,33 @@
+version: '3.9'
+
+services:
+  db:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_DB: stripe_project
+      POSTGRES_USER: stripe_user
+      POSTGRES_PASSWORD: stripe_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  web:
+    build: .
+    command: gunicorn stripe_project.wsgi:application --bind 0.0.0.0:8000
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    environment:
+      - DEBUG=0
+      - DJANGO_ALLOWED_HOSTS=*
+      - DATABASE_URL=postgres://stripe_user:stripe_password@db:5432/stripe_project
+      - STRIPE_PUBLIC_KEY=pk_test_your_public_key_here
+      - STRIPE_SECRET_KEY=sk_test_your_secret_key_here
+
+volumes:
+  postgres_data: 
